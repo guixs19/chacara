@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso Exclusivo - Chácara Pandora</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), 
+                        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background-color: #ffffff;
+            padding: 45px 35px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            position: relative;
+        }
+
+        .badge-chacara {
+            display: inline-block;
+            background-color: #e2ece1;
+            color: #2e5a27;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-container h1 {
+            color: #2e5a27;
+            margin-bottom: 8px;
+            font-size: 26px;
+        }
+
+        .login-container p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background-color: #fcfcfc;
+        }
+
+        .input-group input:focus {
+            border-color: #2e5a27;
+            background-color: #fff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(46, 90, 39, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #2e5a27;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #23461d;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .rodape-seguranca {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="badge-chacara">🌿 Portal Oficial</div>
+        <h1>Chácara Pandora</h1>
+        <p>Preencha seus dados abaixo para acessar o calendário de datas, valores e fotos do nosso espaço.</p>
+
+        <form id="formLogin">
+            <div class="input-group">
+                <label for="nome">Nome Completo</label>
+                <input type="text" id="nome" name="nome" placeholder="Como podemos te chamar?" required>
+            </div>
+
+            <div class="input-group">
+                <label for="telefone">Telefone / WhatsApp</label>
+                <input type="tel" id="telefone" name="telefone" placeholder="(92) 90000-0000" maxlength="15" required>
+            </div>
+
+            <div class="input-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="seuemail@exemplo.com" required>
+            </div>
+
+            <button type="submit">Acessar Site e Valores</button>
+        </form>
+
+        <div class="rodape-seguranca">
+            🔒 Seus dados estão seguros e são usados apenas para contato de reserva.
+        </div>
+    </div>
+
+    <!-- Carrega os scripts (ordem importa!) -->
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+// Máscara de telefone (mantém a que você já tem)
+const inputTelefone = document.getElementById('telefone');
+inputTelefone.addEventListener('input', function (e) {
+  let valor = e.target.value.replace(/\D/g, '');
+  if (valor.length > 11) valor = valor.slice(0, 11);
+  if (valor.length > 6) {
+    valor = `(${valor.slice(0, 2)}) ${valor.slice(2, 7)}-${valor.slice(7)}`;
+  } else if (valor.length > 2) {
+    valor = `(${valor.slice(0, 2)}) ${valor.slice(2)}`;
+  } else if (valor.length > 0) {
+    valor = `(${valor}`;
+  }
+  e.target.value = valor;
+});
+
+// Envio do formulário → agora envia pro back
+document.getElementById('formLogin').addEventListener('submit', async function(event) {
+  event.preventDefault();
+
+  const botao = this.querySelector('button');
+  const original = botao.textContent;
+
+  const nome = document.getElementById('nome').value.trim();
+  const telefone = document.getElementById('telefone').value.trim();
+  const email = document.getElementById('email').value.trim();
+
+  if (!nome || !telefone || !email) {
+    alert('Preencha todos os campos');
+    return;
+  }
+
+  botao.disabled = true;
+  botao.textContent = 'Enviando...';
+
+  try {
+    const dados = await Auth.cadastrarVisitante({ nome, telefone, email });
+    alert(dados.mensagem);
+    window.location.href = 'chacara.html';
+  } catch (err) {
+    alert('Erro: ' + err.message);
+    console.error(err);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = original;
+  }
+});
+</script>
+
+</body>
+</html>
