@@ -4,11 +4,8 @@
 // =====================================================
 
 // ---------- login / registro / logout ----------
-async function login(email, senha, chaveAdm = null) {
-  const body = { email, senha };
-  if (chaveAdm) body.chave_adm = chaveAdm;
-
-  const data = await api.post("/auth/login", body);
+async function login(email, senha) {
+  const data = await api.post("/auth/login", { email, senha });
   salvarSessao(data);
   return data.usuario;
 }
@@ -21,13 +18,13 @@ async function registrar(nome, email, senha) {
 
 function logout() {
   limparSessao();
-  window.location.href = "login.html";
+  window.location.href = "index.html";
 }
 
 // ---------- guardas de rota ----------
 function exigirLogin() {
   if (!getAccess()) {
-    window.location.href = "login.html";
+    window.location.href = "index.html";
     return null;
   }
   return getUsuario();
@@ -36,11 +33,18 @@ function exigirLogin() {
 function exigirAdm() {
   const u = exigirLogin();
   if (!u) return null;
-  if (u.role !== "adm") {
+  if (u.role !== "admin") {
     window.location.href = "index.html";
     return null;
   }
   return u;
+}
+
+// ---------- helpers de data ----------
+function fmtData(iso) {
+  if (!iso) return "-";
+  const [y, m, d] = String(iso).split("-");
+  return `${d}/${m}/${y}`;
 }
 
 // ---------- helpers XSS-safe para DOM ----------
@@ -100,7 +104,6 @@ function limparEl(el) {
 
 // ---------- validação básica no client ----------
 function validarEmail(email) {
-  // Mesma ideia do EmailStr, simplificada
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 

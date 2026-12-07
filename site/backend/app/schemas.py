@@ -1,7 +1,10 @@
 import re
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+
+from app.security import sanitizar_texto, sanitizar_email, sanitizar_telefone
 
 
 # =====================================================
@@ -11,6 +14,11 @@ class RegistroInput(BaseModel):
     nome: str = Field(min_length=3, max_length=100)
     email: EmailStr
     senha: str = Field(min_length=8, max_length=100)
+
+    @field_validator("nome")
+    @classmethod
+    def _sanit_nome(cls, v: str) -> str:
+        return sanitizar_texto(v, max_len=100)
 
 
 class LoginInput(BaseModel):
@@ -49,6 +57,7 @@ class VisitanteInput(BaseModel):
     @field_validator("nome")
     @classmethod
     def apenas_letras(cls, v: str) -> str:
+        v = sanitizar_texto(v, max_len=100)
         if not re.fullmatch(r"[A-Za-z\u00C0-\u00FF\s]+", v):
             raise ValueError("Nome deve conter apenas letras")
         return v.strip()
@@ -56,10 +65,15 @@ class VisitanteInput(BaseModel):
     @field_validator("telefone")
     @classmethod
     def limpar_telefone(cls, v: str) -> str:
-        so_digitos = re.sub(r"\D", "", v)
+        so_digitos = sanitizar_telefone(v)
         if len(so_digitos) not in (10, 11):
             raise ValueError("Telefone deve ter 10 ou 11 dígitos")
         return so_digitos
+
+    @field_validator("email")
+    @classmethod
+    def _sanit_email(cls, v: str) -> str:
+        return sanitizar_email(v)
 
 
 class VisitanteOut(BaseModel):
@@ -80,6 +94,50 @@ class VisitanteResposta(BaseModel):
     visitante: VisitanteOut
 
 
+class VisitanteUpdate(BaseModel):
+    """Atualização parcial (PUT) — só campos editáveis pelo ADM."""
+    nome: str | None = Field(default=None, min_length=3, max_length=100)
+    telefone: str | None = None
+    email: EmailStr | None = None
+    origem: str | None = Field(default=None, max_length=50)
+    observacoes: str | None = Field(default=None, max_length=500)
+
+    @field_validator("nome")
+    @classmethod
+    def _sanit_nome(cls, v):
+        if v is None:
+            return v
+        v = sanitizar_texto(v, max_len=100)
+        if not re.fullmatch(r"[A-Za-z\u00C0-\u00FF\s]+", v):
+            raise ValueError("Nome deve conter apenas letras")
+        return v.strip()
+
+    @field_validator("telefone")
+    @classmethod
+    def _sanit_tel(cls, v):
+        if v is None:
+            return v
+        so_digitos = sanitizar_telefone(v)
+        if len(so_digitos) not in (10, 11):
+            raise ValueError("Telefone deve ter 10 ou 11 dígitos")
+        return so_digitos
+
+    @field_validator("email")
+    @classmethod
+    def _sanit_email(cls, v):
+        return sanitizar_email(v) if v is not None else v
+
+    @field_validator("observacoes")
+    @classmethod
+    def _sanit_obs(cls, v):
+        return sanitizar_texto(v, max_len=500) if v is not None else v
+
+
+class VisitanteStatusUpdate(BaseModel):
+    """PATCH /status — valida o enum no Pydantic."""
+    status: Literal["novo", "contatado", "convertido", "descartado"]
+
+
 # =====================================================
 # RESERVA
 # =====================================================
@@ -88,6 +146,11 @@ class ReservaInput(BaseModel):
     data_saida: date
     num_hospedes: int = Field(default=1, ge=1, le=50)
     observacoes: str | None = Field(default=None, max_length=500)
+
+    @field_validator("observacoes")
+    @classmethod
+    def _sanit_obs(cls, v):
+        return sanitizar_texto(v, max_len=500) if v is not None else v
 
     @model_validator(mode="after")
     def validar_datas(self):
@@ -99,6 +162,7 @@ class ReservaInput(BaseModel):
 class AdminReservaInput(ReservaInput):
     """ADM cria reserva para um usuário específico."""
     usuario_id: int
+    visitante_id: int | None = None
 
 
 class ReservaOut(BaseModel):

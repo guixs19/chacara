@@ -1,22 +1,27 @@
-import secrets
-
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # JWT
     jwt_secret: str
     jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 15    # access
-    refresh_token_expire_days: int = 7       # refresh
-
-    # Banco
+    access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = 7
     database_url: str = "sqlite:///./chacara.db"
 
-    # Chaves reservadas de ADM
-    adm_key_1: str
-    adm_key_2: str
-    adm_key_3: str
+    # ADM 1
+    adm1_nome: str
+    adm1_email: str
+    adm1_senha_hash: str
+
+    # ADM 2
+    adm2_nome: str
+    adm2_email: str
+    adm2_senha_hash: str
+
+    # ADM 3
+    adm3_nome: str
+    adm3_email: str
+    adm3_senha_hash: str
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
@@ -24,20 +29,22 @@ class Settings(BaseSettings):
 settings = Settings()
 
 
-def validar_chave_adm(chave: str | None) -> bool:
-    """
-    Retorna True se a chave bater com uma das 3 chaves de ADM.
-    Usa compare_digest para evitar timing attack.
-    """
-    if not chave:
-        return False
-
-    chave = chave.strip()
-    if not chave:
-        return False
-
-    for adm_key in (settings.adm_key_1, settings.adm_key_2, settings.adm_key_3):
-        # compare_digest exige str/bytes do mesmo tipo
-        if secrets.compare_digest(chave, adm_key):
-            return True
-    return False
+def admins_do_env() -> list[dict]:
+    """Lista dos 3 ADMs definidos no .env."""
+    return [
+        {
+            "nome": settings.adm1_nome.strip(),
+            "email": settings.adm1_email.strip().lower(),
+            "senha_hash": settings.adm1_senha_hash,
+        },
+        {
+            "nome": settings.adm2_nome.strip(),
+            "email": settings.adm2_email.strip().lower(),
+            "senha_hash": settings.adm2_senha_hash,
+        },
+        {
+            "nome": settings.adm3_nome.strip(),
+            "email": settings.adm3_email.strip().lower(),
+            "senha_hash": settings.adm3_senha_hash,
+        },
+    ]

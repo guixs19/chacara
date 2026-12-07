@@ -1,6 +1,8 @@
 // =====================================================
 // ADMIN — só ADM entra. XSS-safe (sem innerHTML).
+// Depende de: api.js, auth.js
 // =====================================================
+
 const adm = exigirAdm(); // redireciona se não for adm
 if (!adm) throw new Error("Acesso negado");
 
@@ -55,10 +57,12 @@ async function carregarUsuarios() {
           tr.appendChild(criarEl("td", {}, u.nome));
           tr.appendChild(criarEl("td", {}, u.email));
 
+          const ehAdmin = u.role === "admin";   // ← corrigido
           const tdRole = criarEl("td");
           tdRole.appendChild(
-            criarEl("span", { class: u.role === "adm" ? "tag tag-adm" : "tag tag-user" },
-              u.role === "adm" ? "ADM" : "Usuário")
+            criarEl("span",
+              { class: ehAdmin ? "tag tag-adm" : "tag tag-user" },
+              ehAdmin ? "ADM" : "Usuário")       // ← corrigido
           );
           tr.appendChild(tdRole);
 
@@ -96,6 +100,14 @@ async function removerUsuario(u) {
 function atualizarSelectUsuarios() {
   const sel = document.getElementById("usuarioId");
   limparEl(sel);
+
+  if (usuariosCache.length === 0) {
+    sel.appendChild(criarEl("option", { value: "" }, "Nenhum usuário cadastrado"));
+    sel.disabled = true;
+    return;
+  }
+
+  sel.disabled = false;
   sel.appendChild(criarEl("option", { value: "" }, "Selecione um usuário"));
   usuariosCache.forEach((u) => {
     sel.appendChild(criarEl("option", { value: String(u.id) }, `${u.nome} (${u.email})`));

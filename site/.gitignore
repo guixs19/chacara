@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Banco (SQLite local)
+*.db
+*.sqlite3
+
+# Editor
+.vscode/
+.idea/
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Front
+node_modules/

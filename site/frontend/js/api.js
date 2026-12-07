@@ -1,9 +1,12 @@
 // =====================================================
 // API — fetch central, Bearer, refresh automático
+// Depende de: auth.js (para salvarSessao/limparSessao)
 // =====================================================
-const API_BASE = "http://localhost:8000";
 
-// Chaves de storage centralizadas (evita typo e facilita troca)
+// O backend registra tudo sob /api (main.py: include_router(..., prefix="/api"))
+const API_BASE = "http://localhost:8000/api";
+
+// Chaves de storage centralizadas
 const STORAGE = {
   access: "chacara_access",
   refresh: "chacara_refresh",
@@ -12,7 +15,7 @@ const STORAGE = {
 
 let _refreshEmAndamento = null; // evita múltiplos refresh simultâneos
 
-// ---------- storage seguro ----------
+// ---------- storage ----------
 function getAccess() {
   return localStorage.getItem(STORAGE.access);
 }
@@ -90,7 +93,7 @@ async function apiFetch(path, options = {}) {
       res = await fetch(`${API_BASE}${path}`, { ...options, headers });
     } catch {
       limparSessao();
-      window.location.href = "login.html";
+      window.location.href = "index.html";   // ← corrigido
       throw new Error("Sessão expirada");
     }
   }
