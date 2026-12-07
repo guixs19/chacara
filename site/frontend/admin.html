@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel ADM - Chácara Pandora</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f4f7f4; color: #333; }
+        header {
+            background: #2e5a27; color: #fff; padding: 16px 32px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+        }
+        header h1 { font-size: 20px; }
+        header nav { display: flex; gap: 14px; align-items: center; font-size: 14px; }
+        header nav button {
+            background: transparent; border: 1px solid rgba(255,255,255,.6); color: #fff;
+            padding: 5px 12px; border-radius: 14px; cursor: pointer;
+        }
+        main { max-width: 1100px; margin: 25px auto; padding: 0 20px; }
+        h2 { color: #2e5a27; margin-bottom: 6px; }
+        .subtitulo { color: #666; font-size: 14px; margin-bottom: 20px; }
+        .card { background: #fff; padding: 22px; border-radius: 10px;
+                box-shadow: 0 4px 10px rgba(0,0,0,.08); margin-bottom: 25px; }
+        .card h3 { color: #2e5a27; margin-bottom: 14px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f1f5f0; color: #2e5a27; }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+        .tag-adm { background: #2e5a27; color: #fff; }
+        .tag-user { background: #e2ece1; color: #2e5a27; }
+        .btn-del { background: #d9534f; color: #fff; border: none; padding: 6px 10px;
+                   border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .btn-del:hover { background: #b52b27; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 12px; margin-bottom: 12px; }
+        .grid-form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+        .grid-form input, .grid-form select, .grid-form textarea {
+            width: 100%; padding: 9px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;
+        }
+        .btn-add { background: #2e5a27; color: #fff; border: none; padding: 10px 18px;
+                   border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-add:hover { background: #23461d; }
+        .msg { min-height: 18px; font-size: 13px; margin-top: 8px; }
+        .msg.erro { color: #b00020; }
+        .msg.ok { color: #2e5a27; }
+        .vazio { color: #888; font-size: 14px; text-align: center; padding: 15px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌿 ADM · Chácara Pandora</h1>
+        <nav>
+            <a href="chacara.html" style="color:#fff;">Calendário</a>
+            <span id="saudacao">Olá!</span>
+            <button id="btnSair" type="button">Sair</button>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Painel Administrativo</h2>
+        <p class="subtitulo">Visão total de usuários e reservas. Ações exclusivas de ADM.</p>
+
+        <!-- USUÁRIOS -->
+        <section class="card">
+            <h3>👥 Usuários cadastrados</h3>
+            <div id="msgUsuarios" class="msg" role="alert"></div>
+            <div id="tabelaUsuarios"></div>
+        </section>
+
+        <!-- RESERVAS -->
+        <section class="card">
+            <h3>📅 Reservas</h3>
+
+            <form id="formReserva" novalidate>
+                <div class="grid-form">
+                    <div>
+                        <label for="usuarioId">Usuário</label>
+                        <select id="usuarioId" required></select>
+                    </div>
+                    <div>
+                        <label for="dataEntrada">Entrada</label>
+                        <input type="date" id="dataEntrada" required>
+                    </div>
+                    <div>
+                        <label for="dataSaida">Saída</label>
+                        <input type="date" id="dataSaida" required>
+                    </div>
+                    <div>
+                        <label for="numHospedes">Hóspedes</label>
+                        <input type="number" id="numHospedes" min="1" max="50" value="1" required>
+                    </div>
+                </div>
+                <div class="grid-form">
+                    <div style="grid-column: 1 / -1;">
+                        <label for="observacoes">Observações</label>
+                        <textarea id="observacoes" maxlength="500" rows="2"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-add">Adicionar reserva</button>
+                <div id="msgReserva" class="msg" role="alert"></div>
+            </form>
+
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;">
+            <div id="tabelaReservas"></div>
+        </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

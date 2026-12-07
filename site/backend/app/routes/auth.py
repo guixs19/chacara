@@ -4,8 +4,7 @@ from sqlalchemy.orm import Session
 from app.controllers import auth_controller
 from app.database import get_db
 from app.dependencies import autenticar
-from app.schemas import LoginInput, RegistroInput, TokenOut, UsuarioOut
-
+from app.schemas import LoginInput, RefreshInput, RegistroInput, TokenOut, UsuarioOut
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
@@ -18,6 +17,11 @@ def registro(dados: RegistroInput, db: Session = Depends(get_db)):
 @router.post("/login", response_model=TokenOut)
 def login(dados: LoginInput, db: Session = Depends(get_db)):
     return auth_controller.login(db, dados)
+
+
+@router.post("/refresh", response_model=TokenOut)
+def refresh(dados: RefreshInput, db: Session = Depends(get_db)):
+    return auth_controller.renovar(db, dados.refresh_token)
 
 
 @router.get("/perfil", response_model=UsuarioOut)

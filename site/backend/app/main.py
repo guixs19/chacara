@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -9,13 +9,24 @@ from app.routes import auth, visitantes, reservas
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="API Chacara Pandora", version="1.0.0")
+app = FastAPI(
+    title="API Chácara Pandora",
+    version="1.0.0",
+    description="Back-end do sistema da Chácara Pandora",
+    contact={"name": "Chácara Pandora"},
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5500", "http://127.0.0.1:5500",
-                   "http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_credentials=True, allow_methods=["*"], allow_headers=["*"],
+    allow_origins=[
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(auth.router, prefix="/api")
@@ -26,8 +37,17 @@ app.include_router(reservas.router, prefix="/api")
 def health():
     return {"ok": True, "servico": "Chacara Pandora API", "versao": "1.0.0"}
 
-FRONT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "site-chacara", "frontend"))
-JS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "site-chacara", "frontend", "js"))
+# =====================================================
+# SERVING DO FRONT-END
+# =====================================================
+# main.py está em: site/backend/app/main.py
+# FRONT aponta para: site/site-chacara/frontend
+FRONT = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "site-chacara", "frontend")
+)
+JS_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "site-chacara", "frontend", "js")
+)
 
 print("FRONT =", FRONT)
 print("Existe?", os.path.isdir(FRONT))

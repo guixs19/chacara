@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chácara Pandora - Calendário de Reservas</title>
+
+    <!-- FullCalendar CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="css/chacara.css" />
+</head>
+<body>
+
+    <header>
+        <h1>🌿 Chácara Pandora</h1>
+        <div class="saudacao">
+            <span id="mensagemBoasVindas">Olá!</span>
+            <button id="btnSair" type="button" aria-label="Sair da conta">Sair</button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h2>Escolha sua data no calendário abaixo</h2>
+        <p>Clique nos dias desejados ou consulte os períodos já reservados em vermelho.</p>
+    </section>
+
+    <div class="container-principal">
+
+        <div class="secao-reserva">
+            <h3>📅 Calendário de Disponibilidade</h3>
+
+            <div class="legenda">
+                <div class="legenda-item"><div class="cor-disponivel"></div> Disponível</div>
+                <div class="legenda-item"><div class="cor-indisponivel"></div> Indisponível / Ocupado</div>
+            </div>
+
+            <!-- Estado de carregamento / erro -->
+            <div id="estadoCalendario" class="estado" role="status" aria-live="polite">
+                Carregando calendário...
+            </div>
+
+            <div id="calendar"></div>
+
+            <!-- Painel de orçamento / reserva -->
+            <div class="painel-orcamento" id="painelOrcamento" hidden>
+                <p>Período selecionado: <strong id="textoPeriodo">-</strong></p>
+                <p>Total de noites: <strong id="qtdNoites">0</strong></p>
+                <p class="valor-total">Valor Estimado: R$ <span id="valorTotal">0,00</span></p>
+                <p class="aviso-limpeza" id="avisoLimpeza"></p>
+
+                <div class="form-reserva">
+                    <label for="numHospedes">Hóspedes</label>
+                    <input type="number" id="numHospedes" min="1" max="50" value="1">
+
+                    <label for="observacoes">Observações (opcional)</label>
+                    <textarea id="observacoes" maxlength="500" rows="3"
+                              placeholder="Alguma preferência ou informação adicional?"></textarea>
+                </div>
+
+                <button type="button" id="btnReservar" class="btn-primario">Solicitar Reserva</button>
+                <div class="msg-erro" id="erroReserva" role="alert"></div>
+
+                <p class="alternativa">
+                    Prefere falar direto?
+                    <a href="#" id="linkWhatsapp" target="_blank" rel="noopener" class="btn-whatsapp">Chamar no WhatsApp</a>
+                </p>
+            </div>
+        </div>
+
+        <section class="conteudo">
+            <div class="card">
+                <h3>🏊 Área de Lazer</h3>
+                <p>Piscina adulto e infantil com cascata, espreguiçadeiras e amplo gramado.</p>
+            </div>
+            <div class="card">
+                <h3>🍖 Espaço Gourmet</h3>
+                <p>Churrasqueira, forno a lenha, freezer, geladeira e mesas para até 50 pessoas.</p>
+            </div>
+            <div class="card">
+                <h3>🛏️ Acomodações</h3>
+                <p>4 quartos espaçosos com acomodação confortável para até 20 pessoas pernoitarem.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- FullCalendar JS -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
+
+    <!-- Ordem importa: api.js → auth.js → chacara.js -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/chacara.js"></script>
+
+</body>
+</html>

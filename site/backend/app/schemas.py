@@ -1,6 +1,7 @@
 import re
+from datetime import date
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 
 # =====================================================
@@ -15,20 +16,26 @@ class RegistroInput(BaseModel):
 class LoginInput(BaseModel):
     email: EmailStr
     senha: str
+    chave_adm: str | None = None   # opcional, só ADM preenche
+
+
+class RefreshInput(BaseModel):
+    refresh_token: str
 
 
 class UsuarioOut(BaseModel):
     id: int
     nome: str
     email: EmailStr
-    role: str
+    role: str                       # "usuario" | "admin"
 
     model_config = {"from_attributes": True}
 
 
 class TokenOut(BaseModel):
     usuario: UsuarioOut
-    token: str
+    token: str            # access (15 min)
+    refresh_token: str    # refresh (7 dias)
 
 
 # =====================================================
@@ -71,13 +78,11 @@ class VisitanteResposta(BaseModel):
     mensagem: str
     novo: bool
     visitante: VisitanteOut
+
+
 # =====================================================
 # RESERVA
 # =====================================================
-from datetime import date
-from pydantic import model_validator
-
-
 class ReservaInput(BaseModel):
     data_entrada: date
     data_saida: date
@@ -91,9 +96,15 @@ class ReservaInput(BaseModel):
         return self
 
 
+class AdminReservaInput(ReservaInput):
+    """ADM cria reserva para um usuário específico."""
+    usuario_id: int
+
+
 class ReservaOut(BaseModel):
     id: int
-    visitante_id: int
+    usuario_id: int
+    visitante_id: int | None = None
     data_entrada: date
     data_saida: date
     num_hospedes: int

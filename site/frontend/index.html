@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chácara Pandora - Acesso</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)),
+                        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: #fff; padding: 40px 35px; border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,.4);
+            width: 100%; max-width: 430px; text-align: center;
+        }
+
+        .badge {
+            display: inline-block; background: #e2ece1; color: #2e5a27;
+            font-size: 12px; font-weight: bold; padding: 6px 14px;
+            border-radius: 20px; margin-bottom: 15px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        h1 { color: #2e5a27; margin-bottom: 6px; font-size: 26px; }
+        .subtitulo { color: #666; margin-bottom: 22px; font-size: 14px; line-height: 1.5; }
+
+        /* ---------- Abas ---------- */
+        .abas {
+            display: flex; background: #f1f5f0; border-radius: 10px;
+            padding: 4px; margin-bottom: 22px;
+        }
+        .aba {
+            flex: 1; padding: 10px; border: none; background: transparent;
+            font-size: 14px; font-weight: 600; color: #666;
+            cursor: pointer; border-radius: 8px; transition: all .2s ease;
+        }
+        .aba.ativa { background: #fff; color: #2e5a27; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+
+        /* ---------- Formulários ---------- */
+        .painel { display: none; }
+        .painel.ativo { display: block; }
+
+        .input-group { margin-bottom: 16px; text-align: left; }
+        .input-group label {
+            display: block; margin-bottom: 6px; color: #333;
+            font-weight: 600; font-size: 13px;
+        }
+        .input-group input {
+            width: 100%; padding: 13px 15px; border: 1px solid #ddd;
+            border-radius: 8px; font-size: 15px; background: #fcfcfc;
+            transition: all .3s ease;
+        }
+        .input-group input:focus {
+            border-color: #2e5a27; background: #fff; outline: none;
+            box-shadow: 0 0 0 3px rgba(46,90,39,.15);
+        }
+
+        details { margin-top: 4px; text-align: left; font-size: 13px; color: #666; }
+        details summary { cursor: pointer; user-select: none; }
+        details .input-group { margin-top: 10px; }
+
+        button[type="submit"] {
+            width: 100%; padding: 14px; background: #2e5a27; color: #fff;
+            border: none; border-radius: 8px; font-size: 16px; font-weight: bold;
+            cursor: pointer; margin-top: 10px; transition: background .3s, transform .1s;
+        }
+        button[type="submit"]:hover { background: #23461d; }
+        button[type="submit"]:active { transform: scale(.98); }
+        button[type="submit"]:disabled { opacity: .6; cursor: not-allowed; }
+
+        .msg-erro {
+            color: #b00020; font-size: 13px; min-height: 18px;
+            margin-top: 10px; text-align: left;
+        }
+        .msg-ok { color: #2e5a27; }
+
+        .rodape { margin-top: 20px; font-size: 12px; color: #888; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="badge">🌿 Portal Oficial</div>
+        <h1>Chácara Pandora</h1>
+        <p class="subtitulo">Entre ou crie sua conta para acessar o calendário, valores e fotos.</p>
+
+        <!-- Abas -->
+        <div class="abas" role="tablist">
+            <button class="aba ativa" data-aba="login" role="tab">Entrar</button>
+            <button class="aba" data-aba="registro" role="tab">Criar conta</button>
+        </div>
+
+        <!-- Painel LOGIN -->
+        <form id="formLogin" class="painel ativo" novalidate>
+            <div class="input-group">
+                <label for="login-email">E-mail</label>
+                <input type="email" id="login-email" placeholder="seuemail@exemplo.com" autocomplete="email" required>
+            </div>
+            <div class="input-group">
+                <label for="login-senha">Senha</label>
+                <input type="password" id="login-senha" placeholder="Sua senha" autocomplete="current-password" required>
+            </div>
+
+            <details>
+                <summary>Login como Administrador</summary>
+                <div class="input-group">
+                    <label for="login-chave">Chave de ADM (opcional)</label>
+                    <input type="password" id="login-chave" placeholder="Chave reservada" autocomplete="off">
+                </div>
+            </details>
+
+            <button type="submit" id="btnEntrar">Entrar</button>
+            <div class="msg-erro" id="erro-login" role="alert"></div>
+        </form>
+
+        <!-- Painel REGISTRO -->
+        <form id="formRegistro" class="painel" novalidate>
+            <div class="input-group">
+                <label for="reg-nome">Nome completo</label>
+                <input type="text" id="reg-nome" placeholder="Como podemos te chamar?" minlength="3" maxlength="100" autocomplete="name" required>
+            </div>
+            <div class="input-group">
+                <label for="reg-email">E-mail</label>
+                <input type="email" id="reg-email" placeholder="seuemail@gmail.com" autocomplete="email" required>
+            </div>
+            <div class="input-group">
+                <label for="reg-senha">Senha</label>
+                <input type="password" id="reg-senha" placeholder="Mínimo 8 caracteres" minlength="8" maxlength="100" autocomplete="new-password" required>
+            </div>
+
+            <button type="submit" id="btnRegistrar">Criar conta</button>
+            <div class="msg-erro" id="erro-registro" role="alert"></div>
+        </form>
+
+        <div class="rodape">🔒 Seus dados são usados apenas para contato de reserva.</div>
+    </div>
+
+    <!-- Ordem importa: api.js → auth.js → script da página -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // =====================================================
+        // 1) Alternância de abas
+        // =====================================================
+        document.querySelectorAll(".aba").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".aba").forEach((b) => b.classList.remove("ativa"));
+                document.querySelectorAll(".painel").forEach((p) => p.classList.remove("ativo"));
+
+                btn.classList.add("ativa");
+                const alvo = btn.dataset.aba;
+                document.getElementById(alvo === "login" ? "formLogin" : "formRegistro")
+                    .classList.add("ativo");
+
+                // limpa mensagens ao trocar
+                renderTexto(document.getElementById("erro-login"), "");
+                renderTexto(document.getElementById("erro-registro"), "");
+            });
+        });
+
+        // =====================================================
+        // 2) LOGIN + detecção de ADM
+        // =====================================================
+        document.getElementById("formLogin").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const erroEl = document.getElementById("erro-login");
+            const btn = document.getElementById("btnEntrar");
+            renderTexto(erroEl, "");
+
+            const email = document.getElementById("login-email").value.trim();
+            const senha = document.getElementById("login-senha").value;
+            const chave = document.getElementById("login-chave").value.trim();
+
+            if (!validarEmail(email)) return renderTexto(erroEl, "E-mail inválido.");
+            if (!validarSenha(senha)) return renderTexto(erroEl, "Senha deve ter 8+ caracteres.");
+
+            btn.disabled = true;
+            const original = btn.textContent;
+            btn.textContent = "Entrando...";
+
+            try {
+                const usuario = await login(email, senha, chave || null);
+
+                // DETECÇÃO DE ADM: role vem do backend
+                if (usuario.role === "adm") {
+                    renderTexto(erroEl, `ADM detectado. Bem-vindo, ${usuario.nome}!`);
+                    erroEl.classList.add("msg-ok");
+                    window.location.href = "admin.html";
+                } else {
+                    renderTexto(erroEl, `Bem-vindo, ${usuario.nome}!`);
+                    erroEl.classList.add("msg-ok");
+                    window.location.href = "chacara.html";
+                }
+            } catch (err) {
+                renderTexto(erroEl, err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = original;
+            }
+        });
+
+        // =====================================================
+        // 3) REGISTRO
+        // =====================================================
+        document.getElementById("formRegistro").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const erroEl = document.getElementById("erro-registro");
+            const btn = document.getElementById("btnRegistrar");
+            renderTexto(erroEl, "");
+
+            const nome = document.getElementById("reg-nome").value.trim();
+            const email = document.getElementById("reg-email").value.trim();
+            const senha = document.getElementById("reg-senha").value;
+
+            if (nome.length < 3) return renderTexto(erroEl, "Nome deve ter pelo menos 3 caracteres.");
+            if (!validarEmail(email)) return renderTexto(erroEl, "E-mail inválido.");
+            if (!validarSenha(senha)) return renderTexto(erroEl, "Senha deve ter 8+ caracteres.");
+
+            btn.disabled = true;
+            const original = btn.textContent;
+            btn.textContent = "Criando...";
+
+            try {
+                await registrar(nome, email, senha);
+                // registro sempre cria role="user" → vai para chacara
+                window.location.href = "chacara.html";
+            } catch (err) {
+                renderTexto(erroEl, err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = original;
+            }
+        });
+
+        // =====================================================
+        // 4) Já logado? Redireciona (detecção de ADM na entrada)
+        // =====================================================
+        (function redirecionarSeLogado() {
+            const u = getUsuario();
+            const token = getAccess();
+            if (!u || !token) return;
+
+            // Se já está logado, manda direto pra área correta
+            window.location.href = u.role === "adm" ? "admin.html" : "chacara.html";
+        })();
+    </script>
+
+</body>
+</html>
